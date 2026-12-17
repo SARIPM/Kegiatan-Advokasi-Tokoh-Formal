@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplikasi Pencatatan Kegiatan Advokasi Formal</title>
+  <title>Aplikasi Kegiatan Advokasi Formal</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f1f5f9;
       --surface: #ffffff;
-      --surface-alt: #f9fafc;
-      --text: #1e293b;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
       --muted: #64748b;
-      --primary: #1e3a5f;
-      --primary-hover: #152943;
+      --blue-dark: #1d4ed8;
+      --blue: #2563eb;
+      --blue-light: #dbeafe;
       --accent: #0f766e;
       --accent-hover: #115e59;
       --danger: #b91c1c;
@@ -30,44 +31,47 @@
       font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
+    /* Header Biru */
     header {
-      background: linear-gradient(135deg, var(--primary), #2b547e);
-      color: #fff;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
       padding: 24px 20px;
-      border-bottom: 4px solid var(--accent);
+      border-bottom: 4px solid #60a5fa;
+      box-shadow: 0 2px 10px rgba(30, 58, 138, 0.2);
     }
 
     .header-inner {
-      max-width: 1120px;
+      max-width: 1200px;
       margin: 0 auto;
     }
 
     header h1 {
       margin: 0 0 6px;
-      font-size: 1.55rem;
+      font-size: 1.6rem;
       font-weight: 700;
+      letter-spacing: 0.2px;
     }
 
     header p {
       margin: 0;
-      color: #e2e8f0;
       font-size: 0.95rem;
+      color: #dbeafe;
     }
 
     main {
-      max-width: 1120px;
+      max-width: 1200px;
       margin: 24px auto 48px;
       padding: 0 16px;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.05fr 0.95fr;
       gap: 24px;
       align-items: start;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       main {
         grid-template-columns: 1fr;
       }
@@ -83,16 +87,26 @@
 
     .card h2 {
       margin: 0 0 16px;
-      font-size: 1.15rem;
-      color: var(--primary);
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 10px;
+      font-size: 1.12rem;
+      color: #1e3a8a;
+      border-bottom: 2px solid var(--blue-light);
+      padding-bottom: 8px;
+    }
+
+    .form-section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--blue-dark);
+      margin: 14px 0 8px;
+      grid-column: 1 / -1;
     }
 
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 12px 14px;
     }
 
     @media (max-width: 600px) {
@@ -104,7 +118,7 @@
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .form-group.full {
@@ -112,7 +126,7 @@
     }
 
     label {
-      font-size: 0.875rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: #334155;
     }
@@ -121,7 +135,7 @@
     select,
     textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border: 1px solid var(--border);
       border-radius: 7px;
       font-family: inherit;
@@ -135,13 +149,19 @@
     select:focus,
     textarea:focus {
       outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
 
     textarea {
-      min-height: 84px;
+      min-height: 76px;
       resize: vertical;
+    }
+
+    #uraianAdvokasi {
+      min-height: 150px;
+      border-color: #93c5fd;
+      background: #f8fbff;
     }
 
     .btn-row {
@@ -158,16 +178,16 @@
       padding: 10px 16px;
       font-size: 0.9rem;
       font-weight: 600;
-      transition: background 0.15s, opacity 0.15s;
+      transition: background 0.15s;
     }
 
     .btn-primary {
-      background: var(--primary);
+      background: var(--blue);
       color: #fff;
     }
 
     .btn-primary:hover {
-      background: var(--primary-hover);
+      background: var(--blue-dark);
     }
 
     .btn-word {
@@ -204,84 +224,84 @@
       font-size: 0.8rem;
     }
 
-    /* Pratinjau Dokumen Resmi */
+    /* Pratinjau Dokumen dengan Kolom Uraian Tersendiri */
     .doc-preview {
       background: var(--surface-alt);
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 20px;
-      font-size: 0.9rem;
+      padding: 18px;
+      font-size: 0.88rem;
     }
 
     .doc-kop {
       text-align: center;
-      border-bottom: 2px solid #0f172a;
-      padding-bottom: 10px;
-      margin-bottom: 16px;
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
     }
 
-    .doc-kop .instansi {
+    .doc-kop .title {
       font-weight: 700;
       font-size: 1.05rem;
+      color: #1e3a8a;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
     }
 
-    .doc-kop .sub {
+    .doc-kop .subtitle {
       font-size: 0.82rem;
       color: var(--muted);
     }
 
-    .meta-table {
+    .report-table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 14px;
+      background: #fff;
+      font-size: 0.86rem;
     }
 
-    .meta-table td {
-      padding: 4px 6px;
+    .report-table th,
+    .report-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
       vertical-align: top;
-      font-size: 0.88rem;
+      text-align: left;
     }
 
-    .meta-table td:first-child {
-      width: 155px;
+    .report-table th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    .info-label {
       font-weight: 600;
       color: #334155;
+      display: inline-block;
+      min-width: 130px;
     }
 
-    .section-block {
-      margin-top: 12px;
-    }
-
-    .section-block h3 {
-      margin: 0 0 4px;
-      font-size: 0.92rem;
-      color: var(--primary);
-    }
-
-    .section-block p {
-      margin: 0;
+    .uraian-cell {
       white-space: pre-line;
+      min-height: 120px;
     }
 
-    /* Daftar Tersimpan */
+    /* Arsip Tersimpan */
     .saved-card {
       grid-column: 1 / -1;
     }
 
     .saved-list {
       display: grid;
-      gap: 12px;
+      gap: 10px;
     }
 
     .saved-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
       flex-wrap: wrap;
-      padding: 14px 16px;
+      gap: 12px;
+      padding: 12px 16px;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       background: var(--surface-alt);
@@ -301,10 +321,11 @@
       color: var(--muted);
       font-style: italic;
       font-size: 0.9rem;
+      margin: 0;
     }
 
     .hint {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 0.8rem;
       color: var(--muted);
     }
@@ -313,95 +334,83 @@
 <body>
   <header>
     <div class="header-inner">
-      <h1>Aplikasi Pencatatan Kegiatan Advokasi Formal</h1>
-      <p>Catat audiensi, dengar pendapat, penyampaian posisi kebijakan, dan tindak lanjut resmi — serta unduh hasilnya ke format Microsoft Word.</p>
+      <h1>Aplikasi Kegiatan Advokasi Formal</h1>
+      <p>Pencatatan data pegawai, tokoh formal, serta kolom uraian advokasi terpisah — siap diunduh ke Microsoft Word (.doc).</p>
     </div>
   </header>
 
   <main>
-    <!-- Kolom Form Input -->
+    <!-- Form Input -->
     <section class="card">
-      <h2>1. Form Kegiatan Advokasi Formal</h2>
+      <h2>1. Input Data Kegiatan Advokasi</h2>
       <form id="advokasiForm">
         <div class="form-grid">
+          <div class="form-section-title">Data Pegawai</div>
+
           <div class="form-group">
-            <label for="lembagaPengusul">Lembaga / Tim Pengusul *</label>
-            <input type="text" id="lembagaPengusul" placeholder="Contoh: Koalisi Masyarakat Sipil / Komite Advokasi" required />
+            <label for="namaPegawai">Nama Pegawai *</label>
+            <input type="text" id="namaPegawai" placeholder="Masukkan nama lengkap pegawai" required />
           </div>
 
           <div class="form-group">
-            <label for="nomorSurat">Nomor Agenda / Surat</label>
-            <input type="text" id="nomorSurat" placeholder="Contoh: 012/ADV/XII/2026" />
+            <label for="nipPegawai">NIP Pegawai *</label>
+            <input type="text" id="nipPegawai" placeholder="Contoh: 19850101 201001 1 001" required />
+          </div>
+
+          <div class="form-group full">
+            <label for="instansi">Instansi *</label>
+            <input type="text" id="instansi" placeholder="Nama instansi / OPD / lembaga" required />
+          </div>
+
+          <div class="form-section-title">Data Tokoh Formal</div>
+
+          <div class="form-group">
+            <label for="namaTokoh">Nama Tokoh Formal *</label>
+            <input type="text" id="namaTokoh" placeholder="Masukkan nama tokoh formal" required />
           </div>
 
           <div class="form-group">
-            <label for="jenisKegiatan">Jenis Kegiatan Formal *</label>
-            <select id="jenisKegiatan" required>
-              <option value="Audiensi Resmi">Audiensi Resmi</option>
-              <option value="Rapat Dengar Pendapat (RDP)">Rapat Dengar Pendapat (RDP)</option>
-              <option value="Penyampaian Naskah / Policy Brief">Penyampaian Naskah / Policy Brief</option>
-              <option value="Dialog Lintas Pemangku Kepentingan">Dialog Lintas Pemangku Kepentingan</option>
-              <option value="Monitoring & Tindak Lanjut Kebijakan">Monitoring & Tindak Lanjut Kebijakan</option>
+            <label for="jabatan">Jabatan *</label>
+            <input type="text" id="jabatan" placeholder="Contoh: Kepala Desa / Ketua Komisi" required />
+          </div>
+
+          <div class="form-group">
+            <label for="jenisKelamin">Jenis Kelamin *</label>
+            <select id="jenisKelamin" required>
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="tanggalKegiatan">Tanggal Kegiatan *</label>
-            <input type="date" id="tanggalKegiatan" required />
+            <label for="alamat">Alamat *</label>
+            <input type="text" id="alamat" placeholder="Masukkan alamat lengkap" required />
           </div>
 
-          <div class="form-group">
-            <label for="instansiSasaran">Instansi / Pejabat Sasaran *</label>
-            <input type="text" id="instansiSasaran" placeholder="Contoh: DPRD / Dinas Terkait / Kementerian" required />
-          </div>
-
-          <div class="form-group">
-            <label for="lokasiMedia">Lokasi / Media Pelaksanaan *</label>
-            <input type="text" id="lokasiMedia" placeholder="Contoh: Ruang Rapat Utama / Zoom Meeting" required />
-          </div>
+          <div class="form-section-title">Kolom Uraian Advokasi</div>
 
           <div class="form-group full">
-            <label for="topikKebijakan">Topik / Isu Kebijakan yang Diadvokasi *</label>
-            <input type="text" id="topikKebijakan" placeholder="Contoh: Transparansi Anggaran dan Akses Layanan Publik" required />
-          </div>
-
-          <div class="form-group full">
-            <label for="tujuanAdvokasi">Tujuan & Dasar Argumen *</label>
-            <textarea id="tujuanAdvokasi" placeholder="Jelaskan tujuan advokasi, dasar hukum/data pendukung, dan urgensi isu..." required></textarea>
-          </div>
-
-          <div class="form-group full">
-            <label for="pesertaDelegasi">Daftar Delegasi & Pejabat Hadir</label>
-            <textarea id="pesertaDelegasi" placeholder="Sebutkan nama/peran delegasi dan perwakilan instansi yang hadir..."></textarea>
-          </div>
-
-          <div class="form-group full">
-            <label for="ringkasanHasil">Ringkasan Pembahasan & Kesepakatan *</label>
-            <textarea id="ringkasanHasil" placeholder="Catat poin utama diskusi, tanggapan instansi, dan komitmen/kesepakatan yang tercapai..." required></textarea>
-          </div>
-
-          <div class="form-group full">
-            <label for="tindakLanjut">Rencana Tindak Lanjut (RTL) & Tenggat Waktu *</label>
-            <textarea id="tindakLanjut" placeholder="Contoh: Pengiriman dokumen pendukung paling lambat 7 hari kerja; pertemuan lanjutan..." required></textarea>
+            <label for="uraianAdvokasi">Uraian Advokasi *</label>
+            <textarea id="uraianAdvokasi" placeholder="Tuliskan uraian lengkap kegiatan advokasi, isu yang dibahas, hasil pertemuan, serta rencana tindak lanjut..." required></textarea>
           </div>
         </div>
 
         <div class="btn-row">
-          <button type="submit" class="btn-primary">Simpan ke Arsip Lokal</button>
+          <button type="submit" class="btn-primary">Simpan ke Arsip</button>
           <button type="button" id="btnExportWord" class="btn-word">Unduh ke Microsoft Word (.doc)</button>
           <button type="button" id="btnReset" class="btn-secondary">Reset Form</button>
         </div>
-        <p class="hint">Data tersimpan otomatis di browser Anda (<code>localStorage</code>). File <code>.doc</code> dapat dibuka dan diedit langsung di Microsoft Word.</p>
+        <p class="hint">Arsip tersimpan otomatis di browser (<code>localStorage</code>). Hasil ekspor <code>.doc</code> menampilkan <strong>Uraian Advokasi</strong> pada kolom tersendiri.</p>
       </form>
     </section>
 
-    <!-- Kolom Pratinjau Laporan -->
+    <!-- Pratinjau Laporan -->
     <section class="card">
-      <h2>2. Pratinjau Laporan Resmi</h2>
+      <h2>2. Pratinjau Laporan (Siap Ekspor Word)</h2>
       <div id="previewContainer" class="doc-preview"></div>
     </section>
 
-    <!-- Daftar Arsip Kegiatan -->
+    <!-- Arsip Tersimpan -->
     <section class="card saved-card">
       <h2>3. Arsip Kegiatan Advokasi Tersimpan</h2>
       <div id="savedList" class="saved-list"></div>
@@ -409,20 +418,16 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "arsip_advokasi_formal_v1";
-
+    const STORAGE_KEY = "arsip_advokasi_formal_v2";
     const fields = [
-      "lembagaPengusul",
-      "nomorSurat",
-      "jenisKegiatan",
-      "tanggalKegiatan",
-      "instansiSasaran",
-      "lokasiMedia",
-      "topikKebijakan",
-      "tujuanAdvokasi",
-      "pesertaDelegasi",
-      "ringkasanHasil",
-      "tindakLanjut"
+      "namaPegawai",
+      "nipPegawai",
+      "instansi",
+      "namaTokoh",
+      "jabatan",
+      "jenisKelamin",
+      "alamat",
+      "uraianAdvokasi"
     ];
 
     const form = document.getElementById("advokasiForm");
@@ -430,6 +435,14 @@
     const savedList = document.getElementById("savedList");
     const btnExportWord = document.getElementById("btnExportWord");
     const btnReset = document.getElementById("btnReset");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function getFormData() {
       const data = {};
@@ -446,69 +459,44 @@
       renderPreview();
     }
 
-    function formatTanggalIndo(dateStr) {
-      if (!dateStr) return "-";
-      const parts = dateStr.split("-");
-      if (parts.length !== 3) return dateStr;
-      const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      return new Intl.DateTimeFormat("id-ID", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }).format(date);
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     function buildReportHtml(data) {
-      const lembaga = escapeHtml(data.lembagaPengusul || "LEMBAGA / TIM PENGUSUL");
-      const nomor = escapeHtml(data.nomorSurat || "-");
-      const jenis = escapeHtml(data.jenisKegiatan || "-");
-      const tanggal = escapeHtml(formatTanggalIndo(data.tanggalKegiatan));
-      const instansi = escapeHtml(data.instansiSasaran || "-");
-      const lokasi = escapeHtml(data.lokasiMedia || "-");
-      const topik = escapeHtml(data.topikKebijakan || "-");
-      const tujuan = escapeHtml(data.tujuanAdvokasi || "-");
-      const peserta = escapeHtml(data.pesertaDelegasi || "-");
-      const hasil = escapeHtml(data.ringkasanHasil || "-");
-      const rtl = escapeHtml(data.tindakLanjut || "-");
+      const namaPegawai = escapeHtml(data.namaPegawai || "-");
+      const nipPegawai = escapeHtml(data.nipPegawai || "-");
+      const instansi = escapeHtml(data.instansi || "-");
+      const namaTokoh = escapeHtml(data.namaTokoh || "-");
+      const jabatan = escapeHtml(data.jabatan || "-");
+      const jenisKelamin = escapeHtml(data.jenisKelamin || "-");
+      const alamat = escapeHtml(data.alamat || "-");
+      const uraianAdvokasi = escapeHtml(data.uraianAdvokasi || "-");
 
       return `
         <div class="doc-kop">
-          <div class="instansi">${lembaga}</div>
-          <div class="sub">Laporan Resmi Kegiatan Advokasi Formal</div>
+          <div class="title">Laporan Kegiatan Advokasi Formal</div>
+          <div class="subtitle">${instansi}</div>
         </div>
-        <table class="meta-table">
-          <tr><td>Nomor Agenda / Surat</td><td>: ${nomor}</td></tr>
-          <tr><td>Jenis Kegiatan</td><td>: ${jenis}</td></tr>
-          <tr><td>Tanggal Pelaksanaan</td><td>: ${tanggal}</td></tr>
-          <tr><td>Instansi / Pejabat Sasaran</td><td>: ${instansi}</td></tr>
-          <tr><td>Lokasi / Media</td><td>: ${lokasi}</td></tr>
-          <tr><td>Topik / Isu Kebijakan</td><td>: <strong>${topik}</strong></td></tr>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th style="width: 48%;">Identitas Pegawai &amp; Tokoh Formal</th>
+              <th style="width: 52%;">Uraian Advokasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div><span class="info-label">Nama Pegawai</span>: ${namaPegawai}</div>
+                <div><span class="info-label">NIP Pegawai</span>: ${nipPegawai}</div>
+                <div><span class="info-label">Instansi</span>: ${instansi}</div>
+                <hr style="border:0;border-top:1px solid #cbd5e1;margin:8px 0;" />
+                <div><span class="info-label">Nama Tokoh Formal</span>: ${namaTokoh}</div>
+                <div><span class="info-label">Jabatan</span>: ${jabatan}</div>
+                <div><span class="info-label">Jenis Kelamin</span>: ${jenisKelamin}</div>
+                <div><span class="info-label">Alamat</span>: ${alamat}</div>
+              </td>
+              <td class="uraian-cell">${uraianAdvokasi}</td>
+            </tr>
+          </tbody>
         </table>
-        <div class="section-block">
-          <h3>A. Tujuan &amp; Dasar Argumen</h3>
-          <p>${tujuan}</p>
-        </div>
-        <div class="section-block">
-          <h3>B. Delegasi &amp; Peserta Hadir</h3>
-          <p>${peserta}</p>
-        </div>
-        <div class="section-block">
-          <h3>C. Ringkasan Pembahasan &amp; Kesepakatan</h3>
-          <p>${hasil}</p>
-        </div>
-        <div class="section-block">
-          <h3>D. Rencana Tindak Lanjut (RTL)</h3>
-          <p>${rtl}</p>
-        </div>
       `;
     }
 
@@ -531,7 +519,7 @@
     function renderArchive() {
       const items = loadArchive();
       if (items.length === 0) {
-        savedList.innerHTML = `<p class="empty-state">Belum ada kegiatan advokasi yang disimpan di arsip lokal.</p>`;
+        savedList.innerHTML = `<p class="empty-state">Belum ada data kegiatan advokasi yang disimpan.</p>`;
         return;
       }
 
@@ -540,9 +528,9 @@
           (item, index) => `
           <div class="saved-item">
             <div>
-              <div class="saved-title">${escapeHtml(item.topikKebijakan || "Tanpa Judul")}</div>
+              <div class="saved-title">${escapeHtml(item.namaTokoh)} — ${escapeHtml(item.jabatan)}</div>
               <div class="saved-meta">
-                ${escapeHtml(item.jenisKegiatan)} &bull; ${escapeHtml(item.instansiSasaran)} &bull; ${escapeHtml(formatTanggalIndo(item.tanggalKegiatan))}
+                Pegawai: ${escapeHtml(item.namaPegawai)} (${escapeHtml(item.nipPegawai)}) &bull; ${escapeHtml(item.instansi)}
               </div>
             </div>
             <div class="btn-row" style="margin-top:0;">
@@ -557,87 +545,83 @@
     }
 
     function downloadWordFromData(data) {
-      const bodyContent = buildReportHtml(data);
-      const wordDocument = `
+      const content = buildReportHtml(data);
+      const wordHtml = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
               xmlns:w="urn:schemas-microsoft-com:office:word"
               xmlns="http://www.w3.org/TR/REC-html40">
         <head>
           <meta charset="utf-8" />
-          <title>Laporan Advokasi Formal</title>
+          <title>Laporan Kegiatan Advokasi Formal</title>
           <style>
             body {
               font-family: "Times New Roman", Georgia, serif;
               font-size: 11pt;
-              line-height: 1.5;
               color: #111111;
               margin: 24px;
             }
             .doc-kop {
               text-align: center;
-              border-bottom: 2px solid #111111;
+              border-bottom: 2px solid #1e3a8a;
               padding-bottom: 8px;
               margin-bottom: 16px;
             }
-            .instansi {
-              font-size: 13pt;
+            .title {
+              font-size: 14pt;
               font-weight: bold;
+              color: #1e3a8a;
               text-transform: uppercase;
             }
-            .sub {
-              font-size: 10pt;
-              color: #444444;
+            .subtitle {
+              font-size: 10.5pt;
+              color: #334155;
             }
-            .meta-table {
+            .report-table {
               width: 100%;
               border-collapse: collapse;
-              margin-bottom: 14px;
             }
-            .meta-table td {
-              padding: 3px 6px;
+            .report-table th,
+            .report-table td {
+              border: 1px solid #334155;
+              padding: 8px 10px;
               vertical-align: top;
+              text-align: left;
               font-size: 10.5pt;
             }
-            .meta-table td:first-child {
-              width: 185px;
+            .report-table th {
+              background: #dbeafe;
+              color: #1e3a8a;
               font-weight: bold;
             }
-            .section-block {
-              margin-top: 12px;
+            .info-label {
+              font-weight: bold;
             }
-            .section-block h3 {
-              font-size: 11pt;
-              margin: 0 0 4px;
-              border-bottom: 1px solid #cccccc;
-              padding-bottom: 2px;
-            }
-            .section-block p {
-              margin: 0;
+            .uraian-cell {
               white-space: pre-line;
             }
           </style>
         </head>
-        <body>${bodyContent}</body>
+        <body>${content}</body>
         </html>
       `;
 
-      const blob = new Blob(["\ufeff", wordDocument], {
+      const blob = new Blob(["\ufeff", wordHtml], {
         type: "application/msword;charset=utf-8"
       });
 
-      const rawSlug = (data.topikKebijakan || "laporan-advokasi-formal")
+      const slug = (data.namaTokoh || "laporan-advokasi-formal")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "")
-        .slice(0, 50);
+        .slice(0, 45);
 
       const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${rawSlug || "laporan-advokasi-formal"}.doc`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `advokasi-${slug || "formal"}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
@@ -675,7 +659,7 @@
       items.unshift(getFormData());
       saveArchive(items);
       renderArchive();
-      alert("Kegiatan advokasi berhasil disimpan ke arsip lokal.");
+      alert("Data kegiatan advokasi berhasil disimpan ke arsip lokal.");
     });
 
     btnExportWord.addEventListener("click", () => {
@@ -685,12 +669,9 @@
 
     btnReset.addEventListener("click", () => {
       form.reset();
-      document.getElementById("tanggalKegiatan").valueAsDate = new Date();
       renderPreview();
     });
 
-    // Inisialisasi tanggal hari ini & render awal
-    document.getElementById("tanggalKegiatan").valueAsDate = new Date();
     renderPreview();
     renderArchive();
   </script>
