@@ -145,6 +145,12 @@
       transition: border-color 0.15s, box-shadow 0.15s;
     }
 
+    input[type="file"] {
+      padding: 8px;
+      background: #f8fafc;
+      font-size: 0.86rem;
+    }
+
     input:focus,
     select:focus,
     textarea:focus {
@@ -159,9 +165,55 @@
     }
 
     #uraianAdvokasi {
-      min-height: 150px;
+      min-height: 140px;
       border-color: #93c5fd;
       background: #f8fbff;
+    }
+
+    .lampiran-box {
+      border: 1px dashed #60a5fa;
+      background: #f8fbff;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 6px;
+    }
+
+    .lampiran-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: #334155;
+    }
+
+    .lampiran-list li {
+      margin-bottom: 4px;
+    }
+
+    .lampiran-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .thumb-card {
+      width: 110px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      padding: 5px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #475569;
+    }
+
+    .thumb-card img {
+      width: 100%;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      margin-bottom: 4px;
     }
 
     .btn-row {
@@ -224,7 +276,7 @@
       font-size: 0.8rem;
     }
 
-    /* Pratinjau Dokumen dengan Kolom Uraian Tersendiri */
+    /* Pratinjau Dokumen dengan Kolom Uraian & Lampiran */
     .doc-preview {
       background: var(--surface-alt);
       border: 1px solid #cbd5e1;
@@ -285,6 +337,23 @@
       min-height: 120px;
     }
 
+    .lampiran-preview-box {
+      margin-top: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+    }
+
+    .lampiran-preview-title {
+      font-weight: 700;
+      color: #1e3a8a;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+    }
+
     /* Arsip Tersimpan */
     .saved-card {
       grid-column: 1 / -1;
@@ -335,7 +404,7 @@
   <header>
     <div class="header-inner">
       <h1>Aplikasi Kegiatan Advokasi Formal</h1>
-      <p>Pencatatan data pegawai, tokoh formal, serta kolom uraian advokasi terpisah — siap diunduh ke Microsoft Word (.doc).</p>
+      <p>Pencatatan data pegawai, tokoh formal, kolom uraian advokasi terpisah, dan lampiran dokumentasi — siap diunduh ke Microsoft Word (.doc).</p>
     </div>
   </header>
 
@@ -393,6 +462,23 @@
             <label for="uraianAdvokasi">Uraian Advokasi *</label>
             <textarea id="uraianAdvokasi" placeholder="Tuliskan uraian lengkap kegiatan advokasi, isu yang dibahas, hasil pertemuan, serta rencana tindak lanjut..." required></textarea>
           </div>
+
+          <div class="form-section-title">Kolom Lampiran Dokumentasi (Di Bawah)</div>
+
+          <div class="form-group full">
+            <label for="keteranganLampiran">Keterangan Lampiran</label>
+            <input type="text" id="keteranganLampiran" placeholder="Contoh: Foto audiensi, surat undangan, dan daftar hadir" />
+          </div>
+
+          <div class="form-group full">
+            <label for="fileLampiran">Unggah File Dokumentasi (Foto / Dokumen)</label>
+            <div class="lampiran-box">
+              <input type="file" id="fileLampiran" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" multiple />
+              <div id="formLampiranPreview">
+                <p class="empty-state" style="margin-top:8px;">Belum ada file dokumentasi yang dipilih.</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="btn-row">
@@ -400,7 +486,7 @@
           <button type="button" id="btnExportWord" class="btn-word">Unduh ke Microsoft Word (.doc)</button>
           <button type="button" id="btnReset" class="btn-secondary">Reset Form</button>
         </div>
-        <p class="hint">Arsip tersimpan otomatis di browser (<code>localStorage</code>). Hasil ekspor <code>.doc</code> menampilkan <strong>Uraian Advokasi</strong> pada kolom tersendiri.</p>
+        <p class="hint">Arsip teks tersimpan otomatis di browser (<code>localStorage</code>). Hasil ekspor <code>.doc</code> menampilkan <strong>Uraian Advokasi</strong> pada kolom tersendiri dan bagian <strong>Lampiran</strong> di bagian bawah.</p>
       </form>
     </section>
 
@@ -418,8 +504,8 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "arsip_advokasi_formal_v2";
-    const fields = [
+    const STORAGE_KEY = "arsip_advokasi_formal_v3";
+    const textFields = [
       "namaPegawai",
       "nipPegawai",
       "instansi",
@@ -427,10 +513,15 @@
       "jabatan",
       "jenisKelamin",
       "alamat",
-      "uraianAdvokasi"
+      "uraianAdvokasi",
+      "keteranganLampiran"
     ];
 
+    let currentAttachments = [];
+
     const form = document.getElementById("advokasiForm");
+    const fileInput = document.getElementById("fileLampiran");
+    const formLampiranPreview = document.getElementById("formLampiranPreview");
     const previewContainer = document.getElementById("previewContainer");
     const savedList = document.getElementById("savedList");
     const btnExportWord = document.getElementById("btnExportWord");
@@ -444,22 +535,132 @@
         .replace(/"/g, "&quot;");
     }
 
+    function formatFileSize(bytes) {
+      if (!bytes && bytes !== 0) return "";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () =>
+          resolve({
+            name: file.name,
+            type: file.type || "application/octet-stream",
+            size: file.size || 0,
+            isImage: /^image\//i.test(file.type),
+            dataUrl: reader.result
+          });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderFormLampiran() {
+      if (!currentAttachments.length) {
+        formLampiranPreview.innerHTML = `<p class="empty-state" style="margin-top:8px;">Belum ada file dokumentasi yang dipilih.</p>`;
+        return;
+      }
+
+      const listItems = currentAttachments
+        .map(
+          (f) =>
+            `<li><strong>${escapeHtml(f.name)}</strong> <span>(${escapeHtml(formatFileSize(f.size))})</span></li>`
+        )
+        .join("");
+
+      const thumbs = currentAttachments
+        .filter((f) => f.isImage && f.dataUrl)
+        .map(
+          (f) => `
+          <div class="thumb-card">
+            <img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" />
+            <div>${escapeHtml(f.name)}</div>
+          </div>
+        `
+        )
+        .join("");
+
+      formLampiranPreview.innerHTML = `
+        <ul class="lampiran-list">${listItems}</ul>
+        ${thumbs ? `<div class="lampiran-thumbs">${thumbs}</div>` : ""}
+      `;
+    }
+
     function getFormData() {
       const data = {};
-      fields.forEach((id) => {
+      textFields.forEach((id) => {
         data[id] = document.getElementById(id).value.trim();
       });
+      data.attachments = currentAttachments;
       return data;
     }
 
     function setFormData(data) {
-      fields.forEach((id) => {
+      textFields.forEach((id) => {
         document.getElementById(id).value = data[id] || "";
       });
+      currentAttachments = Array.isArray(data.attachments) ? data.attachments : [];
+      fileInput.value = "";
+      renderFormLampiran();
       renderPreview();
     }
 
-    function buildReportHtml(data) {
+    function buildLampiranHtml(data, forWord = false) {
+      const ket = escapeHtml(data.keteranganLampiran || "");
+      const files = Array.isArray(data.attachments) ? data.attachments : [];
+
+      if (!ket && !files.length) {
+        return `
+          <div class="lampiran-preview-box">
+            <div class="lampiran-preview-title">Lampiran Dokumentasi Kegiatan</div>
+            <p class="empty-state">Tidak ada lampiran dokumentasi.</p>
+          </div>
+        `;
+      }
+
+      const fileItems = files
+        .map(
+          (f, idx) =>
+            `<li>${idx + 1}. <strong>${escapeHtml(f.name)}</strong> (${escapeHtml(formatFileSize(f.size))})</li>`
+        )
+        .join("");
+
+      const imageBlocks = files
+        .filter((f) => f.isImage && f.dataUrl)
+        .map((f) => {
+          if (forWord) {
+            return `
+              <div style="margin-top: 10px; page-break-inside: avoid;">
+                <div style="font-size: 9.5pt; font-weight: bold; margin-bottom: 4px;">${escapeHtml(f.name)}</div>
+                <img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" style="max-width: 420px; height: auto; border: 1px solid #64748b;" />
+              </div>
+            `;
+          }
+          return `
+            <div class="thumb-card">
+              <img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" />
+              <div>${escapeHtml(f.name)}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="lampiran-preview-box">
+          <div class="lampiran-preview-title">Lampiran Dokumentasi Kegiatan</div>
+          ${ket ? `<p style="margin: 0 0 8px;"><strong>Keterangan:</strong> ${ket}</p>` : ""}
+          ${files.length ? `<ul class="lampiran-list">${fileItems}</ul>` : ""} ${ imageBlocks ? forWord ? `<div>${imageBlocks}</div>`
+                : `<div class="lampiran-thumbs">${imageBlocks}</div>`
+              : ""
+          }
+        </div>
+      `;
+    }
+
+    function buildReportHtml(data, forWord = false) {
       const namaPegawai = escapeHtml(data.namaPegawai || "-");
       const nipPegawai = escapeHtml(data.nipPegawai || "-");
       const instansi = escapeHtml(data.instansi || "-");
@@ -468,6 +669,7 @@
       const jenisKelamin = escapeHtml(data.jenisKelamin || "-");
       const alamat = escapeHtml(data.alamat || "-");
       const uraianAdvokasi = escapeHtml(data.uraianAdvokasi || "-");
+      const lampiranSection = buildLampiranHtml(data, forWord);
 
       return `
         <div class="doc-kop">
@@ -497,11 +699,12 @@
             </tr>
           </tbody>
         </table>
+        ${lampiranSection}
       `;
     }
 
     function renderPreview() {
-      previewContainer.innerHTML = buildReportHtml(getFormData());
+      previewContainer.innerHTML = buildReportHtml(getFormData(), false);
     }
 
     function loadArchive() {
@@ -531,6 +734,7 @@
               <div class="saved-title">${escapeHtml(item.namaTokoh)} — ${escapeHtml(item.jabatan)}</div>
               <div class="saved-meta">
                 Pegawai: ${escapeHtml(item.namaPegawai)} (${escapeHtml(item.nipPegawai)}) &bull; ${escapeHtml(item.instansi)}
+                ${item.attachmentCount ? ` &bull; ${item.attachmentCount} lampiran` : ""}
               </div>
             </div>
             <div class="btn-row" style="margin-top:0;">
@@ -545,7 +749,7 @@
     }
 
     function downloadWordFromData(data) {
-      const content = buildReportHtml(data);
+      const content = buildReportHtml(data, true);
       const wordHtml = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
               xmlns:w="urn:schemas-microsoft-com:office:word"
@@ -599,6 +803,26 @@
             .uraian-cell {
               white-space: pre-line;
             }
+            .lampiran-preview-box {
+              margin-top: 16px;
+              border: 1px solid #334155;
+              padding: 10px 12px;
+            }
+            .lampiran-preview-title {
+              font-weight: bold;
+              color: #1e3a8a;
+              margin-bottom: 6px;
+              border-bottom: 1px solid #cbd5e1;
+              padding-bottom: 3px;
+            }
+            .lampiran-list {
+              margin: 6px 0;
+              padding-left: 18px;
+            }
+            .empty-state {
+              font-style: italic;
+              color: #475569;
+            }
           </style>
         </head>
         <body>${content}</body>
@@ -618,62 +842,3 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `advokasi-${slug || "formal"}.doc`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    window.muatItem = function (index) {
-      const items = loadArchive();
-      if (items[index]) {
-        setFormData(items[index]);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    };
-
-    window.eksporItemWord = function (index) {
-      const items = loadArchive();
-      if (items[index]) {
-        downloadWordFromData(items[index]);
-      }
-    };
-
-    window.hapusItem = function (index) {
-      const items = loadArchive();
-      items.splice(index, 1);
-      saveArchive(items);
-      renderArchive();
-    };
-
-    fields.forEach((id) => {
-      document.getElementById(id).addEventListener("input", renderPreview);
-      document.getElementById(id).addEventListener("change", renderPreview);
-    });
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!form.reportValidity()) return;
-      const items = loadArchive();
-      items.unshift(getFormData());
-      saveArchive(items);
-      renderArchive();
-      alert("Data kegiatan advokasi berhasil disimpan ke arsip lokal.");
-    });
-
-    btnExportWord.addEventListener("click", () => {
-      if (!form.reportValidity()) return;
-      downloadWordFromData(getFormData());
-    });
-
-    btnReset.addEventListener("click", () => {
-      form.reset();
-      renderPreview();
-    });
-
-    renderPreview();
-    renderArchive();
-  </script>
-</body>
-</html>
