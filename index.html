@@ -1,0 +1,948 @@
+Mebuat Formulir Pendataan
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Pendataan Keluarga Berencana (KB)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+    }
+    /* Custom scrollbar untuk tabel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+
+  <!-- Header -->
+  <header class="bg-blue-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/15 p-2 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Pendataan Keluarga Berencana (KB)</h1>
+          <p class="text-xs text-blue-100">Formulir Digital Kader & Petugas Lapangan</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs bg-blue-800/70 px-3 py-1.5 rounded-full self-start sm:self-auto">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Auto-Save Lokal Aktif</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 mt-6 space-y-8">
+
+    <!-- Notifikasi Alert -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+      <div id="toastContent" class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-medium">
+        <span id="toastMessage">Pesan notifikasi</span>
+      </div>
+    </div>
+
+    <!-- Form Card -->
+    <form id="kbForm" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" novalidate>
+      <input type="hidden" id="editIndex" value="-1" />
+
+      <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 id="formTitle" class="text-base font-semibold text-slate-800">Input Data Keluarga Baru</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Kolom bertanda <span class="text-red-500 font-bold">*</span> wajib diisi dengan benar.</p>
+        </div>
+        <button type="button" id="btnResetDraft" class="text-xs text-slate-500 hover:text-red-600 underline">
+          Bersihkan Form
+        </button>
+      </div>
+
+      <div class="p-6 space-y-8">
+
+        <!-- BAGIAN 1: DATA WILAYAH & PETUGAS -->
+        <section>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+            <span class="bg-blue-100 text-blue-700 font-bold text-xs px-2.5 py-1 rounded-md">1</span>
+            <h3 class="font-semibold text-slate-800 text-sm uppercase tracking-wider">Data Wilayah & Petugas</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Provinsi <span class="text-red-500">*</span></label>
+              <input type="text" id="provinsi" required placeholder="Contoh: Banten"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Kabupaten / Kota <span class="text-red-500">*</span></label>
+              <input type="text" id="kabupaten" required placeholder="Contoh: Kab. Pandeglang"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Kecamatan <span class="text-red-500">*</span></label>
+              <input type="text" id="kecamatan" required placeholder="Contoh: Munjul"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Desa / Kelurahan <span class="text-red-500">*</span></label>
+              <input type="text" id="desa" required placeholder="Nama Desa/Kelurahan"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">RT <span class="text-red-500">*</span></label>
+                <input type="text" id="rt" required maxlength="3" placeholder="001"
+                  class="digit-only w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">RW <span class="text-red-500">*</span></label>
+                <input type="text" id="rw" required maxlength="3" placeholder="002"
+                  class="digit-only w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Nama Petugas / Kader <span class="text-red-500">*</span></label>
+              <input type="text" id="petugas" required placeholder="Nama lengkap kader"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Tanggal Pendataan <span class="text-red-500">*</span></label>
+              <input type="date" id="tanggalPendataan" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+            </div>
+          </div>
+        </section>
+
+        <!-- BAGIAN 2: IDENTITAS KEPALA KELUARGA & PASANGAN -->
+        <section>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+            <span class="bg-blue-100 text-blue-700 font-bold text-xs px-2.5 py-1 rounded-md">2</span>
+            <h3 class="font-semibold text-slate-800 text-sm uppercase tracking-wider">Identitas Kepala Keluarga & Pasangan</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="text-xs font-medium text-slate-700">Nomor Kartu Keluarga (KK) <span class="text-red-500">*</span></label>
+                <span id="count-noKK" class="text-[11px] font-mono text-slate-400">0/16 digit</span>
+              </div>
+              <input type="text" id="noKK" required maxlength="16" inputmode="numeric" placeholder="Masukkan 16 digit Nomor KK"
+                class="nik-input digit-only w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+              <p id="err-noKK" class="text-xs text-red-600 mt-1 hidden">Nomor KK harus tepat 16 digit angka.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">No. HP / WhatsApp Keluarga</label>
+              <input type="tel" id="noHp" maxlength="15" placeholder="08xxxxxxxxxx"
+                class="digit-only w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+            </div>
+          </div>
+
+          <!-- Sub-grid Suami & Istri -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+            <!-- Data Suami -->
+            <div class="bg-slate-50/80 p-4 rounded-xl border border-slate-200/80 space-y-3">
+              <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wide">Data Suami / Kepala Keluarga</h4>
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <label class="text-xs font-medium text-slate-700">NIK Suami <span class="text-red-500">*</span></label>
+                  <span id="count-nikSuami" class="text-[11px] font-mono text-slate-400">0/16 digit</span>
+                </div>
+                <input type="text" id="nikSuami" required maxlength="16" inputmode="numeric" placeholder="16 digit NIK Suami"
+                  class="nik-input digit-only w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+                <p id="err-nikSuami" class="text-xs text-red-600 mt-1 hidden">NIK Suami harus tepat 16 digit angka.</p>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Nama Lengkap Suami <span class="text-red-500">*</span></label>
+                <input type="text" id="namaSuami" required placeholder="Sesuai KTP"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Umur (Tahun) <span class="text-red-500">*</span></label>
+                  <input type="number" id="umurSuami" required min="15" max="100" placeholder="Contoh: 34"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Pendidikan Terakhir</label>
+                  <select id="pendidikanSuami" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 outline-none">
+                    <option value="Tidak Sekolah">Tidak Sekolah</option>
+                    <option value="SD/Sederajat">SD/Sederajat</option>
+                    <option value="SMP/Sederajat">SMP/Sederajat</option>
+                    <option value="SMA/Sederajat" selected>SMA/Sederajat</option>
+                    <option value="Diploma/Sarjana">Diploma/Sarjana</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Pekerjaan Suami</label>
+                <input type="text" id="pekerjaanSuami" placeholder="Contoh: Wiraswasta, Petani, Karyawan"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Data Istri -->
+            <div class="bg-pink-50/40 p-4 rounded-xl border border-pink-200/70 space-y-3">
+              <h4 class="text-xs font-bold text-pink-800 uppercase tracking-wide">Data Istri (Pasangan Usia Subur)</h4>
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <label class="text-xs font-medium text-slate-700">NIK Istri <span class="text-red-500">*</span></label>
+                  <span id="count-nikIstri" class="text-[11px] font-mono text-slate-400">0/16 digit</span>
+                </div>
+                <input type="text" id="nikIstri" required maxlength="16" inputmode="numeric" placeholder="16 digit NIK Istri"
+                  class="nik-input digit-only w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+                <p id="err-nikIstri" class="text-xs text-red-600 mt-1 hidden">NIK Istri harus tepat 16 digit angka.</p>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Nama Lengkap Istri <span class="text-red-500">*</span></label>
+                <input type="text" id="namaIstri" required placeholder="Sesuai KTP"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Umur (Tahun) <span class="text-red-500">*</span></label>
+                  <input type="number" id="umurIstri" required min="15" max="65" placeholder="Contoh: 30"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Pendidikan Terakhir</label>
+                  <select id="pendidikanIstri" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 outline-none">
+                    <option value="Tidak Sekolah">Tidak Sekolah</option>
+                    <option value="SD/Sederajat">SD/Sederajat</option>
+                    <option value="SMP/Sederajat">SMP/Sederajat</option>
+                    <option value="SMA/Sederajat" selected>SMA/Sederajat</option>
+                    <option value="Diploma/Sarjana">Diploma/Sarjana</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Pekerjaan Istri</label>
+                <input type="text" id="pekerjaanIstri" placeholder="Contoh: Ibu Rumah Tangga, Guru"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BAGIAN 3: DATA DEMOGRAFI ANAK -->
+        <section>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+            <span class="bg-blue-100 text-blue-700 font-bold text-xs px-2.5 py-1 rounded-md">3</span>
+            <h3 class="font-semibold text-slate-800 text-sm uppercase tracking-wider">Data Anak & Demografi</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Jumlah Anak Lahir Hidup <span class="text-red-500">*</span></label>
+              <input type="number" id="anakLahir" required min="0" max="20" value="0"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Jumlah Anak Masih Hidup <span class="text-red-500">*</span></label>
+              <input type="number" id="anakHidup" required min="0" max="20" value="0"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Umur Anak Terkecil (Tahun)</label>
+              <input type="number" id="umurAnakTerkecil" step="0.5" min="0" max="40" placeholder="Kosongkan jika belum ada"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition" />
+              <p class="text-[11px] text-slate-400 mt-1">Gunakan desimal untuk bayi (misal: 0.5 = 6 bulan)</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- BAGIAN 4: STATUS KESEHATAN & KELUARGA BERENCANA (KB) -->
+        <section>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+            <span class="bg-blue-100 text-blue-700 font-bold text-xs px-2.5 py-1 rounded-md">4</span>
+            <h3 class="font-semibold text-slate-800 text-sm uppercase tracking-wider">Status Kehamilan & Kepesertaan KB</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Apakah Istri Sedang Hamil Saat Ini? <span class="text-red-500">*</span></label>
+              <select id="statusHamil" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                <option value="Tidak">Tidak Hamil</option>
+                <option value="Ya">Ya, Sedang Hamil</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Status Kepesertaan KB <span class="text-red-500">*</span></label>
+              <select id="statusKB" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                <option value="">-- Pilih Status KB --</option>
+                <option value="Sedang Ber-KB">Sedang Ber-KB (Peserta KB Aktif)</option>
+                <option value="Pernah Ber-KB">Pernah Ber-KB (Putus Pakai)</option>
+                <option value="Tidak Pernah Ber-KB">Tidak Pernah Ber-KB</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Kondisional 1: Sedang Ber-KB -->
+          <div id="boxSedangKB" class="hidden mt-4 p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-emerald-900 mb-1">Metode / Alat Kontrasepsi yang Digunakan <span class="text-red-500">*</span></label>
+              <select id="metodeKB" class="w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
+                <option value="">-- Pilih Metode Kontrasepsi --</option>
+                <option value="Suntik">Suntik (1 Bulan / 3 Bulan)</option>
+                <option value="Pil">Pil KB</option>
+                <option value="IUD / Spiral">IUD / Spiral</option>
+                <option value="Implan / Susuk">Implan / Susuk</option>
+                <option value="Kondom">Kondom</option>
+                <option value="MOW (Tubektomi)">MOW (Medis Operasi Wanita / Tubektomi)</option>
+                <option value="MOP (Vasektomi)">MOP (Medis Operasi Pria / Vasektomi)</option>
+                <option value="MAL (Metode Amenore Laktasi)">MAL (Metode Amenore Laktasi)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-emerald-900 mb-1">Tempat Pelayanan KB <span class="text-red-500">*</span></label>
+              <select id="tempatKB" class="w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
+                <option value="">-- Pilih Tempat Pelayanan --</option>
+                <option value="Puskesmas / Pustu">Puskesmas / Pustu</option>
+                <option value="Bidan Praktik Mandiri (BPM)">Bidan Praktik Mandiri (BPM)</option>
+                <option value="Rumah Sakit (RS)">Rumah Sakit (RS)</option>
+                <option value="Klinik Pratama / Utama">Klinik Pratama / Utama</option>
+                <option value="Posyandu / Poskesdes">Posyandu / Poskesdes</option>
+                <option value="Apotek / Toko Obat">Apotek / Toko Obat (Mandiri)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Kondisional 2: Tidak Sedang Ber-KB -->
+          <div id="boxTidakKB" class="hidden mt-4 p-4 bg-amber-50/70 border border-amber-200 rounded-xl">
+            <label class="block text-xs font-semibold text-amber-900 mb-1">Alasan Utama Tidak Ber-KB Saat Ini <span class="text-red-500">*</span></label>
+            <select id="alasanTidakKB" class="w-full sm:w-1/2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm focus:border-amber-500 outline-none">
+              <option value="">-- Pilih Alasan --</option>
+              <option value="Sedang Hamil">Sedang Hamil</option>
+              <option value="Ingin Anak Segera">Ingin Anak Segera (IAS)</option>
+              <option value="Ingin Anak Ditunda">Ingin Anak Ditunda (IAT)</option>
+              <option value="Tidak Ingin Anak Lagi">Tidak Ingin Anak Lagi (TIAL)</option>
+              <option value="Alasan Kesehatan / Efek Samping">Alasan Kesehatan / Takut Efek Samping</option>
+              <option value="Suami / Keluarga Menolak">Suami / Keluarga Menolak</option>
+              <option value="Biaya / Akses Pelayanan Jauh">Biaya / Akses Pelayanan Jauh</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Form Footer Buttons -->
+      <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-end gap-3">
+        <button type="button" id="btnCancelEdit" class="hidden w-full sm:w-auto px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-100 transition">
+          Batal Edit
+        </button>
+        <button type="submit" id="btnSubmit" class="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-blue-700 text-white text-sm font-semibold hover:bg-blue-800 focus:ring-4 focus:ring-blue-200 transition flex items-center justify-center gap-2 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span id="btnSubmitText">Simpan Data Keluarga</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- REKAP & TABEL DATA TERSIMPAN -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-slate-800">Hasil Pendataan Tersimpan</h2>
+            <span id="totalBadge" class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded-full">0 Keluarga</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Data tersimpan aman di penyimpanan browser perangkat ini.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnExportCSV" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition flex items-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Ekspor ke CSV / Excel
+          </button>
+
+          <button type="button" id="btnClearAll" class="px-3 py-2 rounded-lg border border-red-200 text-red-600 text-xs sm:text-sm font-medium hover:bg-red-50 transition">
+            Hapus Semua
+          </button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Statistik Singkat -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-slate-50/60 border-b border-slate-200 text-center">
+        <div class="p-3">
+          <p class="text-[11px] text-slate-500 uppercase font-medium">Total Keluarga</p>
+          <p id="statTotal" class="text-lg font-bold text-slate-800 mt-0.5">0</p>
+        </div>
+        <div class="p-3">
+          <p class="text-[11px] text-slate-500 uppercase font-medium">Peserta KB Aktif</p>
+          <p id="statAktif" class="text-lg font-bold text-emerald-600 mt-0.5">0</p>
+        </div>
+        <div class="p-3">
+          <p class="text-[11px] text-slate-500 uppercase font-medium">Tidak Ber-KB</p>
+          <p id="statNonKB" class="text-lg font-bold text-amber-600 mt-0.5">0</p>
+        </div>
+        <div class="p-3">
+          <p class="text-[11px] text-slate-500 uppercase font-medium">Ibu Hamil</p>
+          <p id="statHamil" class="text-lg font-bold text-pink-600 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Pencarian -->
+      <div class="px-6 py-3 bg-white border-b border-slate-100">
+        <input type="text" id="searchInput" placeholder="Cari berdasarkan No. KK, Nama Suami/Istri, atau Desa..."
+          class="w-full sm:w-80 rounded-lg border border-slate-300 px-3 py-1.5 text-xs sm:text-sm focus:border-blue-500 outline-none" />
+      </div>
+
+      <!-- Tabel Responsif -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+              <th class="py-3 px-4 font-semibold">No</th>
+              <th class="py-3 px-4 font-semibold">No. KK & Wilayah</th>
+              <th class="py-3 px-4 font-semibold">Suami & Istri</th>
+              <th class="py-3 px-4 font-semibold">Anak</th>
+              <th class="py-3 px-4 font-semibold">Status KB & Metode</th>
+              <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+            <!-- Data dirender oleh JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Kunci Penyimpanan LocalStorage
+    const STORAGE_DATA_KEY = 'pendataan_kb_records_v1';
+    const STORAGE_DRAFT_KEY = 'pendataan_kb_draft_v1';
+
+    // State Aplikasi
+    let records = JSON.parse(localStorage.getItem(STORAGE_DATA_KEY)) || [];
+
+    // Elemen DOM Utama
+    const form = document.getElementById('kbForm');
+    const statusKBSelect = document.getElementById('statusKB');
+    const statusHamilSelect = document.getElementById('statusHamil');
+    const boxSedangKB = document.getElementById('boxSedangKB');
+    const boxTidakKB = document.getElementById('boxTidakKB');
+    const tableBody = document.getElementById('tableBody');
+    const searchInput = document.getElementById('searchInput');
+
+    // Set tanggal hari ini secara default
+    function setDefaultDate() {
+      const tglInput = document.getElementById('tanggalPendataan');
+      if (!tglInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        tglInput.value = today;
+      }
+    }
+
+    // Toast Notification
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const content = document.getElementById('toastContent');
+      const msgEl = document.getElementById('toastMessage');
+
+      msgEl.textContent = message;
+      content.className = `flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-medium ${
+        type === 'error' ? 'bg-red-600' : type === 'warning' ? 'bg-amber-600' : 'bg-emerald-600'
+      }`;
+
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      }, 10);
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3000);
+    }
+
+    // Filter hanya angka untuk input tertentu
+    document.querySelectorAll('.digit-only').forEach(input => {
+      input.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '');
+      });
+    });
+
+    // Live Counter & Validasi 16 Digit untuk No KK, NIK Suami, NIK Istri
+    const nikFields = ['noKK', 'nikSuami', 'nikIstri'];
+    nikFields.forEach(id => {
+      const input = document.getElementById(id);
+      const counter = document.getElementById(`count-${id}`);
+      const errMsg = document.getElementById(`err-${id}`);
+
+      input.addEventListener('input', () => {
+        const len = input.value.length;
+        counter.textContent = `${len}/16 digit`;
+
+        if (len === 16) {
+          counter.classList.remove('text-slate-400', 'text-red-500');
+          counter.classList.add('text-emerald-600', 'font-bold');
+          input.classList.remove('border-red-500');
+          input.classList.add('border-emerald-500');
+          errMsg.classList.add('hidden');
+        } else {
+          counter.classList.remove('text-emerald-600', 'font-bold');
+          counter.classList.add('text-slate-400');
+          input.classList.remove('border-emerald-500');
+        }
+      });
+    });
+
+    // Logika Kondisional Status KB
+    function toggleKBConditional() {
+      const val = statusKBSelect.value;
+      const metode = document.getElementById('metodeKB');
+      const tempat = document.getElementById('tempatKB');
+      const alasan = document.getElementById('alasanTidakKB');
+
+      if (val === 'Sedang Ber-KB') {
+        boxSedangKB.classList.remove('hidden');
+        boxTidakKB.classList.add('hidden');
+        metode.required = true;
+        tempat.required = true;
+        alasan.required = false;
+        alasan.value = '';
+      } else if (val === 'Pernah Ber-KB' || val === 'Tidak Pernah Ber-KB') {
+        boxSedangKB.classList.add('hidden');
+        boxTidakKB.classList.remove('hidden');
+        metode.required = false;
+        tempat.required = false;
+        metode.value = '';
+        tempat.value = '';
+        alasan.required = true;
+        if (statusHamilSelect.value === 'Ya' && !alasan.value) {
+          alasan.value = 'Sedang Hamil';
+        }
+      } else {
+        boxSedangKB.classList.add('hidden');
+        boxTidakKB.classList.add('hidden');
+        metode.required = false;
+        tempat.required = false;
+        alasan.required = false;
+      }
+    }
+
+    statusKBSelect.addEventListener('change', toggleKBConditional);
+    statusHamilSelect.addEventListener('change', () => {
+      if (statusHamilSelect.value === 'Ya' && statusKBSelect.value === 'Sedang Ber-KB') {
+        showToast('Perhatian: Status istri hamil, pastikan status KB diperiksa kembali.', 'warning');
+      }
+    });
+
+    // Auto-save Draft saat mengetik
+    form.addEventListener('input', () => {
+      if (document.getElementById('editIndex').value !== '-1') return;
+      const formData = getFormValues();
+      localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(formData));
+    });
+
+    // Muat Draft jika ada
+    function loadDraft() {
+      const savedDraft = localStorage.getItem(STORAGE_DRAFT_KEY);
+      if (savedDraft) {
+        const data = JSON.parse(savedDraft);
+        fillFormValues(data);
+      }
+      setDefaultDate();
+    }
+
+    // Ambil semua nilai form
+    function getFormValues() {
+      return {
+        provinsi: document.getElementById('provinsi').value.trim(),
+        kabupaten: document.getElementById('kabupaten').value.trim(),
+        kecamatan: document.getElementById('kecamatan').value.trim(),
+        desa: document.getElementById('desa').value.trim(),
+        rt: document.getElementById('rt').value.trim(),
+        rw: document.getElementById('rw').value.trim(),
+        petugas: document.getElementById('petugas').value.trim(),
+        tanggalPendataan: document.getElementById('tanggalPendataan').value,
+        noKK: document.getElementById('noKK').value.trim(),
+        noHp: document.getElementById('noHp').value.trim(),
+        nikSuami: document.getElementById('nikSuami').value.trim(),
+        namaSuami: document.getElementById('namaSuami').value.trim(),
+        umurSuami: document.getElementById('umurSuami').value,
+        pendidikanSuami: document.getElementById('pendidikanSuami').value,
+        pekerjaanSuami: document.getElementById('pekerjaanSuami').value.trim(),
+        nikIstri: document.getElementById('nikIstri').value.trim(),
+        namaIstri: document.getElementById('namaIstri').value.trim(),
+        umurIstri: document.getElementById('umurIstri').value,
+        pendidikanIstri: document.getElementById('pendidikanIstri').value,
+        pekerjaanIstri: document.getElementById('pekerjaanIstri').value.trim(),
+        anakLahir: document.getElementById('anakLahir').value,
+        anakHidup: document.getElementById('anakHidup').value,
+        umurAnakTerkecil: document.getElementById('umurAnakTerkecil').value,
+        statusHamil: document.getElementById('statusHamil').value,
+        statusKB: document.getElementById('statusKB').value,
+        metodeKB: document.getElementById('metodeKB').value,
+        tempatKB: document.getElementById('tempatKB').value,
+        alasanTidakKB: document.getElementById('alasanTidakKB').value
+      };
+    }
+
+    // Isi form dari objek data
+    function fillFormValues(data) {
+      Object.keys(data).forEach(key => {
+        const el = document.getElementById(key);
+        if (el) {
+          el.value = data[key] || '';
+          if (nikFields.includes(key)) {
+            el.dispatchEvent(new Event('input'));
+          }
+        }
+      });
+      toggleKBConditional();
+    }
+
+    // Reset form (tetap pertahankan wilayah & petugas agar kader lebih cepat menginput)
+    function resetFormKeepRegion(clearAll = false) {
+      const regionBackup = clearAll ? {} : {
+        provinsi: document.getElementById('provinsi').value,
+        kabupaten: document.getElementById('kabupaten').value,
+        kecamatan: document.getElementById('kecamatan').value,
+        desa: document.getElementById('desa').value,
+        rt: document.getElementById('rt').value,
+        rw: document.getElementById('rw').value,
+        petugas: document.getElementById('petugas').value,
+        tanggalPendataan: document.getElementById('tanggalPendataan').value
+      };
+
+      form.reset();
+      document.getElementById('editIndex').value = '-1';
+      document.getElementById('formTitle').textContent = 'Input Data Keluarga Baru';
+      document.getElementById('btnSubmitText').textContent = 'Simpan Data Keluarga';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+
+      nikFields.forEach(id => {
+        const input = document.getElementById(id);
+        const counter = document.getElementById(`count-${id}`);
+        const err = document.getElementById(`err-${id}`);
+        counter.textContent = '0/16 digit';
+        counter.className = 'text-[11px] font-mono text-slate-400';
+        input.classList.remove('border-red-500', 'border-emerald-500');
+        err.classList.add('hidden');
+      });
+
+      if (!clearAll) {
+        Object.keys(regionBackup).forEach(k => {
+          if (document.getElementById(k)) document.getElementById(k).value = regionBackup[k];
+        });
+      }
+      setDefaultDate();
+      toggleKBConditional();
+      localStorage.removeItem(STORAGE_DRAFT_KEY);
+    }
+
+    // Validasi Form Sebelum Submit
+    function validateForm(data, editIdx) {
+      // 1. Cek validasi HTML5 bawaan
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return false;
+      }
+
+      // 2. Cek panjang 16 digit untuk KK dan NIK
+      for (const id of nikFields) {
+        if (!/^\d{16}$/.test(data[id])) {
+          const input = document.getElementById(id);
+          const err = document.getElementById(`err-${id}`);
+          input.classList.add('border-red-500');
+          err.classList.remove('hidden');
+          input.focus();
+          showToast('Pastikan Nomor KK dan NIK berjumlah tepat 16 digit angka.', 'error');
+          return false;
+        }
+      }
+
+      // 3. Cek NIK Suami dan Istri tidak boleh sama
+      if (data.nikSuami === data.nikIstri) {
+        showToast('NIK Suami dan NIK Istri tidak boleh sama!', 'error');
+        document.getElementById('nikIstri').focus();
+        return false;
+      }
+
+      // 4. Cek duplikasi No KK atau NIK pada data yang sudah ada
+      const isDuplicate = records.some((item, idx) => {
+        if (idx === editIdx) return false;
+        return item.nikIstri === data.nikIstri || item.nikSuami === data.nikSuami;
+      });
+
+      if (isDuplicate) {
+        showToast('NIK Suami atau NIK Istri sudah terdaftar dalam data!', 'error');
+        return false;
+      }
+
+      // 5. Cek jumlah anak masih hidup tidak melebihi lahir hidup
+      if (Number(data.anakHidup) > Number(data.anakLahir)) {
+        showToast('Jumlah anak masih hidup tidak boleh lebih besar dari anak lahir hidup.', 'error');
+        document.getElementById('anakHidup').focus();
+        return false;
+      }
+
+      return true;
+    }
+
+    // Handle Submit Form
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const editIdx = parseInt(document.getElementById('editIndex').value, 10);
+      const data = getFormValues();
+
+      if (!validateForm(data, editIdx)) return;
+
+      if (editIdx >= 0) {
+        records[editIdx] = data;
+        showToast('Data keluarga berhasil diperbarui!');
+      } else {
+        records.unshift(data);
+        showToast('Data keluarga berhasil disimpan!');
+      }
+
+      localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(records));
+      renderTable();
+      resetFormKeepRegion(false);
+    });
+
+    // Render Tabel & Statistik
+    function renderTable() {
+      const keyword = searchInput.value.toLowerCase().trim();
+
+      // Update Statistik
+      document.getElementById('totalBadge').textContent = `${records.length} Keluarga`;
+      document.getElementById('statTotal').textContent = records.length;
+      document.getElementById('statAktif').textContent = records.filter(r => r.statusKB === 'Sedang Ber-KB').length;
+      document.getElementById('statNonKB').textContent = records.filter(r => r.statusKB !== 'Sedang Ber-KB').length;
+      document.getElementById('statHamil').textContent = records.filter(r => r.statusHamil === 'Ya').length;
+
+      document.getElementById('btnExportCSV').disabled = records.length === 0;
+
+      const filtered = records
+        .map((item, originalIndex) => ({ ...item, originalIndex }))
+        .filter(item =>
+          item.noKK.includes(keyword) ||
+          item.namaSuami.toLowerCase().includes(keyword) ||
+          item.namaIstri.toLowerCase().includes(keyword) ||
+          item.desa.toLowerCase().includes(keyword)
+        );
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-slate-400">
+              ${records.length === 0
+                ? 'Belum ada data keluarga yang diinput. Silakan isi formulir di atas.'
+                : 'Tidak ditemukan data yang sesuai dengan kata kunci pencarian.'}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tableBody.innerHTML = filtered.map((row, idx) => {
+        const isAktif = row.statusKB === 'Sedang Ber-KB';
+        const badgeClass = isAktif
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : 'bg-amber-100 text-amber-800 border-amber-200';
+
+        const detailKB = isAktif
+          ? `<span class="font-semibold text-slate-700">${escapeHtml(row.metodeKB)}</span> <span class="text-slate-400">(${escapeHtml(row.tempatKB)})</span>`
+          : `<span class="text-slate-500 italic">Alasan: ${escapeHtml(row.alasanTidakKB)}</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3.5 px-4 font-medium text-slate-500">${idx + 1}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-mono font-semibold text-slate-800 text-xs">${escapeHtml(row.noKK)}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(row.desa)} (RT ${escapeHtml(row.rt)}/RW ${escapeHtml(row.rw)})</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(row.tanggalPendataan)} • Kader: ${escapeHtml(row.petugas)}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-medium text-slate-800">Suami: ${escapeHtml(row.namaSuami)} <span class="text-xs text-slate-400">(${row.umurSuami} th)</span></div>
+              <div class="font-medium text-pink-700 mt-0.5">Istri: ${escapeHtml(row.namaIstri)} <span class="text-xs text-slate-400">(${row.umurIstri} th)</span></div>
+              ${row.statusHamil === 'Ya' ? '<span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold bg-pink-100 text-pink-700 rounded">Sedang Hamil</span>' : ''}
+            </td>
+            <td class="py-3.5 px-4 text-xs">
+              <div>Hidup: <span class="font-bold text-slate-800">${row.anakHidup}</span> / Lahir: ${row.anakLahir}</div>
+              ${row.umurAnakTerkecil !== '' ? `<div class="text-slate-500 mt-0.5">Terkecil: ${row.umurAnakTerkecil} th</div>` : ''}
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">
+                ${escapeHtml(row.statusKB)}
+              </span>
+              <div class="text-xs mt-1">${detailKB}</div>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+              <button onclick="editRecord(${row.originalIndex})" class="px-2.5 py-1.5 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-medium transition">
+                Edit
+              </button>
+              <button onclick="deleteRecord(${row.originalIndex})" class="px-2.5 py-1.5 rounded-md bg-red-50 text-red-600 hover:bg-red-100 text-xs font-medium transition">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Fungsi Edit Data
+    window.editRecord = function (index) {
+      const data = records[index];
+      if (!data) return;
+
+      fillFormValues(data);
+      document.getElementById('editIndex').value = index;
+      document.getElementById('formTitle').textContent = `Edit Data Keluarga (${data.namaSuami} / ${data.namaIstri})`;
+      document.getElementById('btnSubmitText').textContent = 'Perbarui Data';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Fungsi Hapus Satu Data
+    window.deleteRecord = function (index) {
+      const item = records[index];
+      if (!item) return;
+      if (confirm(`Hapus data keluarga ${item.namaSuami} & ${item.namaIstri} (KK: ${item.noKK})?`)) {
+        records.splice(index, 1);
+        localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(records));
+        renderTable();
+        showToast('Data berhasil dihapus.', 'warning');
+      }
+    };
+
+    // Batal Edit
+    document.getElementById('btnCancelEdit').addEventListener('click', () => {
+      resetFormKeepRegion(false);
+    });
+
+    // Bersihkan Draft Form
+    document.getElementById('btnResetDraft').addEventListener('click', () => {
+      if (confirm('Kosongkan semua isian formulir saat ini?')) {
+        resetFormKeepRegion(true);
+      }
+    });
+
+    // Hapus Semua Data Tersimpan
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      if (records.length === 0) return;
+      if (confirm('PERINGATAN: Semua data hasil pendataan yang tersimpan di browser ini akan dihapus permanen. Lanjutkan?')) {
+        records = [];
+        localStorage.removeItem(STORAGE_DATA_KEY);
+        renderTable();
+        showToast('Semua data telah dibersihkan.', 'warning');
+      }
+    });
+
+    // Pencarian Real-time
+    searchInput.addEventListener('input', renderTable);
+
+    // Ekspor ke CSV (Kompatibel Excel Indonesia & Internasional)
+    document.getElementById('btnExportCSV').addEventListener('click', () => {
+      if (records.length === 0) return;
+
+      const headers = [
+        'No', 'Tanggal Pendataan', 'Petugas/Kader', 'Provinsi', 'Kabupaten/Kota',
+        'Kecamatan', 'Desa/Kelurahan', 'RT', 'RW', 'Nomor KK', 'No HP',
+        'NIK Suami', 'Nama Suami', 'Umur Suami', 'Pendidikan Suami', 'Pekerjaan Suami',
+        'NIK Istri', 'Nama Istri', 'Umur Istri', 'Pendidikan Istri', 'Pekerjaan Istri',
+        'Anak Lahir Hidup', 'Anak Masih Hidup', 'Umur Anak Terkecil (Th)',
+        'Status Hamil', 'Status Kepesertaan KB', 'Metode Kontrasepsi',
+        'Tempat Pelayanan KB', 'Alasan Tidak Ber-KB'
+      ];
+
+      // Gunakan tanda petik tunggal di depan NIK/No KK agar Excel tidak mengubahnya menjadi format eksponensial (3.601E+15)
+      const csvRows = records.map((r, i) => [
+        i + 1,
+        r.tanggalPendataan,
+        r.petugas,
+        r.provinsi,
+        r.kabupaten,
+        r.kecamatan,
+        r.desa,
+        `'${r.rt}`,
+        `'${r.rw}`,
+        `'${r.noKK}`,
+        r.noHp ? `'${r.noHp}` : '',
+        `'${r.nikSuami}`,
+        r.namaSuami,
+        r.umurSuami,
+        r.pendidikanSuami,
+        r.pekerjaanSuami,
+        `'${r.nikIstri}`,
+        r.namaIstri,
+        r.umurIstri,
+        r.pendidikanIstri,
+        r.pekerjaanIstri,
+        r.anakLahir,
+        r.anakHidup,
+        r.umurAnakTerkecil,
+        r.statusHamil,
+        r.statusKB,
+        r.metodeKB || '-',
+        r.tempatKB || '-',
+        r.alasanTidakKB || '-'
+      ]);
+
+      // Tambahkan BOM UTF-8 agar karakter terbaca sempurna di Microsoft Excel
+      const csvContent = '\uFEFF' + [
+        headers.join(';'),
+        ...csvRows.map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(';'))
+      ].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+
+      link.setAttribute('href', url);
+      link.setAttribute('download', `Data_Pendataan_KB_${dateStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('File CSV berhasil diunduh!');
+    });
+
+    // Helper mencegah XSS saat render HTML
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Inisialisasi Awal
+    loadDraft();
+    renderTable();
+  </script>
+</body>
+</html>
