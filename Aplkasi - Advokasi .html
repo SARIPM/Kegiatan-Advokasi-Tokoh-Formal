@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Pencatatan Kegiatan Advokasi Formal</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f9fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #1e3a5f;
+      --primary-hover: #152943;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --danger: #b91c1c;
+      --border: #cbd5e1;
+      --radius: 10px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #2b547e);
+      color: #fff;
+      padding: 24px 20px;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 1.15rem;
+      color: var(--primary);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 7px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-word {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-word:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Pratinjau Dokumen Resmi */
+    .doc-preview {
+      background: var(--surface-alt);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 20px;
+      font-size: 0.9rem;
+    }
+
+    .doc-kop {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .doc-kop .instansi {
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .doc-kop .sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+    }
+
+    .meta-table td {
+      padding: 4px 6px;
+      vertical-align: top;
+      font-size: 0.88rem;
+    }
+
+    .meta-table td:first-child {
+      width: 155px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .section-block {
+      margin-top: 12px;
+    }
+
+    .section-block h3 {
+      margin: 0 0 4px;
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    .section-block p {
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    /* Daftar Tersimpan */
+    .saved-card {
+      grid-column: 1 / -1;
+    }
+
+    .saved-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: var(--surface-alt);
+    }
+
+    .saved-title {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .saved-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.9rem;
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>Aplikasi Pencatatan Kegiatan Advokasi Formal</h1>
+      <p>Catat audiensi, dengar pendapat, penyampaian posisi kebijakan, dan tindak lanjut resmi — serta unduh hasilnya ke format Microsoft Word.</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- Kolom Form Input -->
+    <section class="card">
+      <h2>1. Form Kegiatan Advokasi Formal</h2>
+      <form id="advokasiForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="lembagaPengusul">Lembaga / Tim Pengusul *</label>
+            <input type="text" id="lembagaPengusul" placeholder="Contoh: Koalisi Masyarakat Sipil / Komite Advokasi" required />
+          </div>
+
+          <div class="form-group">
+            <label for="nomorSurat">Nomor Agenda / Surat</label>
+            <input type="text" id="nomorSurat" placeholder="Contoh: 012/ADV/XII/2026" />
+          </div>
+
+          <div class="form-group">
+            <label for="jenisKegiatan">Jenis Kegiatan Formal *</label>
+            <select id="jenisKegiatan" required>
+              <option value="Audiensi Resmi">Audiensi Resmi</option>
+              <option value="Rapat Dengar Pendapat (RDP)">Rapat Dengar Pendapat (RDP)</option>
+              <option value="Penyampaian Naskah / Policy Brief">Penyampaian Naskah / Policy Brief</option>
+              <option value="Dialog Lintas Pemangku Kepentingan">Dialog Lintas Pemangku Kepentingan</option>
+              <option value="Monitoring & Tindak Lanjut Kebijakan">Monitoring & Tindak Lanjut Kebijakan</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="tanggalKegiatan">Tanggal Kegiatan *</label>
+            <input type="date" id="tanggalKegiatan" required />
+          </div>
+
+          <div class="form-group">
+            <label for="instansiSasaran">Instansi / Pejabat Sasaran *</label>
+            <input type="text" id="instansiSasaran" placeholder="Contoh: DPRD / Dinas Terkait / Kementerian" required />
+          </div>
+
+          <div class="form-group">
+            <label for="lokasiMedia">Lokasi / Media Pelaksanaan *</label>
+            <input type="text" id="lokasiMedia" placeholder="Contoh: Ruang Rapat Utama / Zoom Meeting" required />
+          </div>
+
+          <div class="form-group full">
+            <label for="topikKebijakan">Topik / Isu Kebijakan yang Diadvokasi *</label>
+            <input type="text" id="topikKebijakan" placeholder="Contoh: Transparansi Anggaran dan Akses Layanan Publik" required />
+          </div>
+
+          <div class="form-group full">
+            <label for="tujuanAdvokasi">Tujuan & Dasar Argumen *</label>
+            <textarea id="tujuanAdvokasi" placeholder="Jelaskan tujuan advokasi, dasar hukum/data pendukung, dan urgensi isu..." required></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="pesertaDelegasi">Daftar Delegasi & Pejabat Hadir</label>
+            <textarea id="pesertaDelegasi" placeholder="Sebutkan nama/peran delegasi dan perwakilan instansi yang hadir..."></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="ringkasanHasil">Ringkasan Pembahasan & Kesepakatan *</label>
+            <textarea id="ringkasanHasil" placeholder="Catat poin utama diskusi, tanggapan instansi, dan komitmen/kesepakatan yang tercapai..." required></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="tindakLanjut">Rencana Tindak Lanjut (RTL) & Tenggat Waktu *</label>
+            <textarea id="tindakLanjut" placeholder="Contoh: Pengiriman dokumen pendukung paling lambat 7 hari kerja; pertemuan lanjutan..." required></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">Simpan ke Arsip Lokal</button>
+          <button type="button" id="btnExportWord" class="btn-word">Unduh ke Microsoft Word (.doc)</button>
+          <button type="button" id="btnReset" class="btn-secondary">Reset Form</button>
+        </div>
+        <p class="hint">Data tersimpan otomatis di browser Anda (<code>localStorage</code>). File <code>.doc</code> dapat dibuka dan diedit langsung di Microsoft Word.</p>
+      </form>
+    </section>
+
+    <!-- Kolom Pratinjau Laporan -->
+    <section class="card">
+      <h2>2. Pratinjau Laporan Resmi</h2>
+      <div id="previewContainer" class="doc-preview"></div>
+    </section>
+
+    <!-- Daftar Arsip Kegiatan -->
+    <section class="card saved-card">
+      <h2>3. Arsip Kegiatan Advokasi Tersimpan</h2>
+      <div id="savedList" class="saved-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "arsip_advokasi_formal_v1";
+
+    const fields = [
+      "lembagaPengusul",
+      "nomorSurat",
+      "jenisKegiatan",
+      "tanggalKegiatan",
+      "instansiSasaran",
+      "lokasiMedia",
+      "topikKebijakan",
+      "tujuanAdvokasi",
+      "pesertaDelegasi",
+      "ringkasanHasil",
+      "tindakLanjut"
+    ];
+
+    const form = document.getElementById("advokasiForm");
+    const previewContainer = document.getElementById("previewContainer");
+    const savedList = document.getElementById("savedList");
+    const btnExportWord = document.getElementById("btnExportWord");
+    const btnReset = document.getElementById("btnReset");
+
+    function getFormData() {
+      const data = {};
+      fields.forEach((id) => {
+        data[id] = document.getElementById(id).value.trim();
+      });
+      return data;
+    }
+
+    function setFormData(data) {
+      fields.forEach((id) => {
+        document.getElementById(id).value = data[id] || "";
+      });
+      renderPreview();
+    }
+
+    function formatTanggalIndo(dateStr) {
+      if (!dateStr) return "-";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return new Intl.DateTimeFormat("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildReportHtml(data) {
+      const lembaga = escapeHtml(data.lembagaPengusul || "LEMBAGA / TIM PENGUSUL");
+      const nomor = escapeHtml(data.nomorSurat || "-");
+      const jenis = escapeHtml(data.jenisKegiatan || "-");
+      const tanggal = escapeHtml(formatTanggalIndo(data.tanggalKegiatan));
+      const instansi = escapeHtml(data.instansiSasaran || "-");
+      const lokasi = escapeHtml(data.lokasiMedia || "-");
+      const topik = escapeHtml(data.topikKebijakan || "-");
+      const tujuan = escapeHtml(data.tujuanAdvokasi || "-");
+      const peserta = escapeHtml(data.pesertaDelegasi || "-");
+      const hasil = escapeHtml(data.ringkasanHasil || "-");
+      const rtl = escapeHtml(data.tindakLanjut || "-");
+
+      return `
+        <div class="doc-kop">
+          <div class="instansi">${lembaga}</div>
+          <div class="sub">Laporan Resmi Kegiatan Advokasi Formal</div>
+        </div>
+        <table class="meta-table">
+          <tr><td>Nomor Agenda / Surat</td><td>: ${nomor}</td></tr>
+          <tr><td>Jenis Kegiatan</td><td>: ${jenis}</td></tr>
+          <tr><td>Tanggal Pelaksanaan</td><td>: ${tanggal}</td></tr>
+          <tr><td>Instansi / Pejabat Sasaran</td><td>: ${instansi}</td></tr>
+          <tr><td>Lokasi / Media</td><td>: ${lokasi}</td></tr>
+          <tr><td>Topik / Isu Kebijakan</td><td>: <strong>${topik}</strong></td></tr>
+        </table>
+        <div class="section-block">
+          <h3>A. Tujuan &amp; Dasar Argumen</h3>
+          <p>${tujuan}</p>
+        </div>
+        <div class="section-block">
+          <h3>B. Delegasi &amp; Peserta Hadir</h3>
+          <p>${peserta}</p>
+        </div>
+        <div class="section-block">
+          <h3>C. Ringkasan Pembahasan &amp; Kesepakatan</h3>
+          <p>${hasil}</p>
+        </div>
+        <div class="section-block">
+          <h3>D. Rencana Tindak Lanjut (RTL)</h3>
+          <p>${rtl}</p>
+        </div>
+      `;
+    }
+
+    function renderPreview() {
+      previewContainer.innerHTML = buildReportHtml(getFormData());
+    }
+
+    function loadArchive() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveArchive(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function renderArchive() {
+      const items = loadArchive();
+      if (items.length === 0) {
+        savedList.innerHTML = `<p class="empty-state">Belum ada kegiatan advokasi yang disimpan di arsip lokal.</p>`;
+        return;
+      }
+
+      savedList.innerHTML = items
+        .map(
+          (item, index) => `
+          <div class="saved-item">
+            <div>
+              <div class="saved-title">${escapeHtml(item.topikKebijakan || "Tanpa Judul")}</div>
+              <div class="saved-meta">
+                ${escapeHtml(item.jenisKegiatan)} &bull; ${escapeHtml(item.instansiSasaran)} &bull; ${escapeHtml(formatTanggalIndo(item.tanggalKegiatan))}
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:0;">
+              <button type="button" class="btn-secondary btn-sm" onclick="muatItem(${index})">Muat</button>
+              <button type="button" class="btn-word btn-sm" onclick="eksporItemWord(${index})">Word (.doc)</button>
+              <button type="button" class="btn-danger" onclick="hapusItem(${index})">Hapus</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function downloadWordFromData(data) {
+      const bodyContent = buildReportHtml(data);
+      const wordDocument = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>Laporan Advokasi Formal</title>
+          <style>
+            body {
+              font-family: "Times New Roman", Georgia, serif;
+              font-size: 11pt;
+              line-height: 1.5;
+              color: #111111;
+              margin: 24px;
+            }
+            .doc-kop {
+              text-align: center;
+              border-bottom: 2px solid #111111;
+              padding-bottom: 8px;
+              margin-bottom: 16px;
+            }
+            .instansi {
+              font-size: 13pt;
+              font-weight: bold;
+              text-transform: uppercase;
+            }
+            .sub {
+              font-size: 10pt;
+              color: #444444;
+            }
+            .meta-table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 14px;
+            }
+            .meta-table td {
+              padding: 3px 6px;
+              vertical-align: top;
+              font-size: 10.5pt;
+            }
+            .meta-table td:first-child {
+              width: 185px;
+              font-weight: bold;
+            }
+            .section-block {
+              margin-top: 12px;
+            }
+            .section-block h3 {
+              font-size: 11pt;
+              margin: 0 0 4px;
+              border-bottom: 1px solid #cccccc;
+              padding-bottom: 2px;
+            }
+            .section-block p {
+              margin: 0;
+              white-space: pre-line;
+            }
+          </style>
+        </head>
+        <body>${bodyContent}</body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", wordDocument], {
+        type: "application/msword;charset=utf-8"
+      });
+
+      const rawSlug = (data.topikKebijakan || "laporan-advokasi-formal")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 50);
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${rawSlug || "laporan-advokasi-formal"}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    window.muatItem = function (index) {
+      const items = loadArchive();
+      if (items[index]) {
+        setFormData(items[index]);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
+    window.eksporItemWord = function (index) {
+      const items = loadArchive();
+      if (items[index]) {
+        downloadWordFromData(items[index]);
+      }
+    };
+
+    window.hapusItem = function (index) {
+      const items = loadArchive();
+      items.splice(index, 1);
+      saveArchive(items);
+      renderArchive();
+    };
+
+    fields.forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderPreview);
+      document.getElementById(id).addEventListener("change", renderPreview);
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const items = loadArchive();
+      items.unshift(getFormData());
+      saveArchive(items);
+      renderArchive();
+      alert("Kegiatan advokasi berhasil disimpan ke arsip lokal.");
+    });
+
+    btnExportWord.addEventListener("click", () => {
+      if (!form.reportValidity()) return;
+      downloadWordFromData(getFormData());
+    });
+
+    btnReset.addEventListener("click", () => {
+      form.reset();
+      document.getElementById("tanggalKegiatan").valueAsDate = new Date();
+      renderPreview();
+    });
+
+    // Inisialisasi tanggal hari ini & render awal
+    document.getElementById("tanggalKegiatan").valueAsDate = new Date();
+    renderPreview();
+    renderArchive();
+  </script>
+</body>
+</html>
