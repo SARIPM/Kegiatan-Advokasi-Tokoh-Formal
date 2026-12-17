@@ -34,7 +34,6 @@
       line-height: 1.5;
     }
 
-    /* Header Biru */
     header {
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
       color: #ffffff;
@@ -52,7 +51,6 @@
       margin: 0 0 6px;
       font-size: 1.6rem;
       font-weight: 700;
-      letter-spacing: 0.2px;
     }
 
     header p {
@@ -230,7 +228,12 @@
       padding: 10px 16px;
       font-size: 0.9rem;
       font-weight: 600;
-      transition: background 0.15s;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -276,7 +279,14 @@
       font-size: 0.8rem;
     }
 
-    /* Pratinjau Dokumen dengan Kolom Uraian & Lampiran */
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--accent-hover);
+      font-weight: 600;
+      min-height: 20px;
+    }
+
     .doc-preview {
       background: var(--surface-alt);
       border: 1px solid #cbd5e1;
@@ -354,7 +364,6 @@
       padding-bottom: 4px;
     }
 
-    /* Arsip Tersimpan */
     .saved-card {
       grid-column: 1 / -1;
     }
@@ -394,7 +403,7 @@
     }
 
     .hint {
-      margin-top: 10px;
+      margin-top: 8px;
       font-size: 0.8rem;
       color: var(--muted);
     }
@@ -409,7 +418,6 @@
   </header>
 
   <main>
-    <!-- Form Input -->
     <section class="card">
       <h2>1. Input Data Kegiatan Advokasi</h2>
       <form id="advokasiForm">
@@ -486,17 +494,16 @@
           <button type="button" id="btnExportWord" class="btn-word">Unduh ke Microsoft Word (.doc)</button>
           <button type="button" id="btnReset" class="btn-secondary">Reset Form</button>
         </div>
-        <p class="hint">Arsip teks tersimpan otomatis di browser (<code>localStorage</code>). Hasil ekspor <code>.doc</code> menampilkan <strong>Uraian Advokasi</strong> pada kolom tersendiri dan bagian <strong>Lampiran</strong> di bagian bawah.</p>
+        <div id="statusMsg" class="status-msg"></div>
+        <p class="hint">Arsip teks tersimpan otomatis di browser (<code>localStorage</code>). Tombol Word langsung mengunduh file <code>.doc</code> yang dapat dibuka di Microsoft Word.</p>
       </form>
     </section>
 
-    <!-- Pratinjau Laporan -->
     <section class="card">
       <h2>2. Pratinjau Laporan (Siap Ekspor Word)</h2>
       <div id="previewContainer" class="doc-preview"></div>
     </section>
 
-    <!-- Arsip Tersimpan -->
     <section class="card saved-card">
       <h2>3. Arsip Kegiatan Advokasi Tersimpan</h2>
       <div id="savedList" class="saved-list"></div>
@@ -504,7 +511,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "arsip_advokasi_formal_v3";
+    const STORAGE_KEY = "arsip_advokasi_formal_v4";
     const textFields = [
       "namaPegawai",
       "nipPegawai",
@@ -526,6 +533,12 @@
     const savedList = document.getElementById("savedList");
     const btnExportWord = document.getElementById("btnExportWord");
     const btnReset = document.getElementById("btnReset");
+    const statusMsg = document.getElementById("statusMsg");
+
+    function setStatus(msg, isError = false) {
+      statusMsg.textContent = msg;
+      statusMsg.style.color = isError ? "#b91c1c" : "#0f766e";
+    }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -542,17 +555,38 @@
       return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
 
-    function readFileAsDataUrl(file) {
+    function compressImageDataUrl(dataUrl, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function readFileAsAttachment(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () =>
+        reader.onload = async () => {
+          const isImage = /^image\//i.test(file.type) || /\.(jpe?g|png|gif|webp)$/i.test(file.name);
+          const rawUrl = reader.result;
+          const finalUrl = isImage ? await compressImageDataUrl(rawUrl) : "";
           resolve({
             name: file.name,
             type: file.type || "application/octet-stream",
             size: file.size || 0,
-            isImage: /^image\//i.test(file.type),
-            dataUrl: reader.result
+            isImage,
+            dataUrl: finalUrl
           });
+        };
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
@@ -633,9 +667,9 @@
         .map((f) => {
           if (forWord) {
             return `
-              <div style="margin-top: 10px; page-break-inside: avoid;">
+              <div style="margin-top: 10px;">
                 <div style="font-size: 9.5pt; font-weight: bold; margin-bottom: 4px;">${escapeHtml(f.name)}</div>
-                <img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" style="max-width: 420px; height: auto; border: 1px solid #64748b;" />
+                <img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" width="380" style="width: 380px; max-width: 100%; height: auto; border: 1px solid #64748b;" />
               </div>
             `;
           }
@@ -652,7 +686,11 @@
         <div class="lampiran-preview-box">
           <div class="lampiran-preview-title">Lampiran Dokumentasi Kegiatan</div>
           ${ket ? `<p style="margin: 0 0 8px;"><strong>Keterangan:</strong> ${ket}</p>` : ""}
-          ${files.length ? `<ul class="lampiran-list">${fileItems}</ul>` : ""} ${ imageBlocks ? forWord ? `<div>${imageBlocks}</div>`
+          ${files.length ? `<ul class="lampiran-list">${fileItems}</ul>` : ""}
+          ${
+            imageBlocks
+              ? forWord
+                ? `<div>${imageBlocks}</div>`
                 : `<div class="lampiran-thumbs">${imageBlocks}</div>`
               : ""
           }
@@ -731,9 +769,9 @@
           (item, index) => `
           <div class="saved-item">
             <div>
-              <div class="saved-title">${escapeHtml(item.namaTokoh)} — ${escapeHtml(item.jabatan)}</div>
+              <div class="saved-title">${escapeHtml(item.namaTokoh || "Tanpa Nama Tokoh")} — ${escapeHtml(item.jabatan || "-")}</div>
               <div class="saved-meta">
-                Pegawai: ${escapeHtml(item.namaPegawai)} (${escapeHtml(item.nipPegawai)}) &bull; ${escapeHtml(item.instansi)}
+                Pegawai: ${escapeHtml(item.namaPegawai || "-")} (${escapeHtml(item.nipPegawai || "-")}) &bull; ${escapeHtml(item.instansi || "-")}
                 ${item.attachmentCount ? ` &bull; ${item.attachmentCount} lampiran` : ""}
               </div>
             </div>
@@ -749,96 +787,213 @@
     }
 
     function downloadWordFromData(data) {
-      const content = buildReportHtml(data, true);
-      const wordHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:w="urn:schemas-microsoft-com:office:word"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="utf-8" />
-          <title>Laporan Kegiatan Advokasi Formal</title>
-          <style>
-            body {
-              font-family: "Times New Roman", Georgia, serif;
-              font-size: 11pt;
-              color: #111111;
-              margin: 24px;
-            }
-            .doc-kop {
-              text-align: center;
-              border-bottom: 2px solid #1e3a8a;
-              padding-bottom: 8px;
-              margin-bottom: 16px;
-            }
-            .title {
-              font-size: 14pt;
-              font-weight: bold;
-              color: #1e3a8a;
-              text-transform: uppercase;
-            }
-            .subtitle {
-              font-size: 10.5pt;
-              color: #334155;
-            }
-            .report-table {
-              width: 100%;
-              border-collapse: collapse;
-            }
-            .report-table th,
-            .report-table td {
-              border: 1px solid #334155;
-              padding: 8px 10px;
-              vertical-align: top;
-              text-align: left;
-              font-size: 10.5pt;
-            }
-            .report-table th {
-              background: #dbeafe;
-              color: #1e3a8a;
-              font-weight: bold;
-            }
-            .info-label {
-              font-weight: bold;
-            }
-            .uraian-cell {
-              white-space: pre-line;
-            }
-            .lampiran-preview-box {
-              margin-top: 16px;
-              border: 1px solid #334155;
-              padding: 10px 12px;
-            }
-            .lampiran-preview-title {
-              font-weight: bold;
-              color: #1e3a8a;
-              margin-bottom: 6px;
-              border-bottom: 1px solid #cbd5e1;
-              padding-bottom: 3px;
-            }
-            .lampiran-list {
-              margin: 6px 0;
-              padding-left: 18px;
-            }
-            .empty-state {
-              font-style: italic;
-              color: #475569;
-            }
-          </style>
-        </head>
-        <body>${content}</body>
-        </html>
-      `;
+      try {
+        const content = buildReportHtml(data, true);
+        const wordHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8" />
+  <title>Laporan Kegiatan Advokasi Formal</title>
+  <style>
+    body {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 11pt;
+      color: #111111;
+      margin: 24px;
+    }
+    .doc-kop {
+      text-align: center;
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .title {
+      font-size: 14pt;
+      font-weight: bold;
+      color: #1e3a8a;
+      text-transform: uppercase;
+    }
+    .subtitle {
+      font-size: 10.5pt;
+      color: #334155;
+    }
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .report-table th,
+    .report-table td {
+      border: 1px solid #334155;
+      padding: 8px 10px;
+      vertical-align: top;
+      text-align: left;
+      font-size: 10.5pt;
+    }
+    .report-table th {
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-weight: bold;
+    }
+    .info-label {
+      font-weight: bold;
+    }
+    .uraian-cell {
+      white-space: pre-line;
+    }
+    .lampiran-preview-box {
+      margin-top: 16px;
+      border: 1px solid #334155;
+      padding: 10px 12px;
+    }
+    .lampiran-preview-title {
+      font-weight: bold;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+    }
+    .lampiran-list {
+      margin: 6px 0;
+      padding-left: 18px;
+    }
+    .empty-state {
+      font-style: italic;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>${content}</body>
+</html>`;
 
-      const blob = new Blob(["\ufeff", wordHtml], {
-        type: "application/msword;charset=utf-8"
-      });
+        const blob = new Blob(["\ufeff", wordHtml], {
+          type: "application/msword;charset=utf-8"
+        });
 
-      const slug = (data.namaTokoh || "laporan-advokasi-formal")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 45);
+        const slug = (data.namaTokoh || "laporan-advokasi-formal")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 45);
 
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
+        const filename = `advokasi-${slug || "formal"}.doc`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1000);
+
+        setStatus(`File "${filename}" berhasil dipicu untuk diunduh.`);
+      } catch (err) {
+        setStatus("Gagal mengunduh file Word: " + (err && err.message ? err.message : "Terjadi kesalahan."), true);
+      }
+    }
+
+    fileInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) {
+        currentAttachments = [];
+        renderFormLampiran();
+        renderPreview();
+        return;
+      }
+
+      setStatus("Memproses file dokumentasi...");
+      currentAttachments = await Promise.all(files.map(readFileAsAttachment));
+      renderFormLampiran();
+      renderPreview();
+      setStatus(`${currentAttachments.length} file dokumentasi siap disertakan.`);
+    });
+
+    window.muatItem = function (index) {
+      const items = loadArchive();
+      if (items[index]) {
+        setFormData(items[index]);
+        setStatus("Data arsip dimuat ke form.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
+    window.eksporItemWord = function (index) {
+      const items = loadArchive();
+      if (items[index]) {
+        downloadWordFromData(items[index]);
+      }
+    };
+
+    window.hapusItem = function (index) {
+      const items = loadArchive();
+      items.splice(index, 1);
+      saveArchive(items);
+      renderArchive();
+      setStatus("Data arsip dihapus.");
+    };
+
+    textFields.forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderPreview);
+      document.getElementById(id).addEventListener("change", renderPreview);
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = getFormData();
+      const compactAttachments = (raw.attachments || []).map((f) => ({
+        name: f.name,
+        type: f.type,
+        size: f.size,
+        isImage: f.isImage,
+        dataUrl: f.isImage && f.dataUrl && f.dataUrl.length < 250000 ? f.dataUrl : ""
+      }));
+
+      const record = {
+        ...raw,
+        attachmentCount: compactAttachments.length,
+        attachments: compactAttachments
+      };
+
+      const items = loadArchive();
+      items.unshift(record);
+      try {
+        saveArchive(items);
+        renderArchive();
+        setStatus("Data kegiatan advokasi berhasil disimpan ke arsip lokal.");
+      } catch {
+        setStatus("Penyimpanan browser penuh; coba kurangi ukuran lampiran.", true);
+      }
+    });
+
+    btnExportWord.addEventListener("click", () => {
+      const data = getFormData();
+      const kosong = [];
+      if (!data.namaPegawai) kosong.push("Nama Pegawai");
+      if (!data.namaTokoh) kosong.push("Nama Tokoh Formal");
+      if (!data.uraianAdvokasi) kosong.push("Uraian Advokasi");
+
+      if (kosong.length) {
+        setStatus(`Catatan: kolom ${kosong.join(", ")} masih kosong, tetap diunduh ke Word.`, false);
+      }
+      downloadWordFromData(data);
+    });
+
+    btnReset.addEventListener("click", () => {
+      form.reset();
+      currentAttachments = [];
+      renderFormLampiran();
+      renderPreview();
+      setStatus("Form telah direset.");
+    });
+
+    renderFormLampiran();
+    renderPreview();
+    renderArchive();
+  </script>
+</body>
+</html>
